@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <title>FinAccount Pro India — GST, Margin &amp; Tax Accounting Suite</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- AUTH LOCK SCREEN -->
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-box">
+      <div class="brand-badge">🔒 SECURE WORKSPACE</div>
+      <h2 style="margin:6px 0 6px;">FinAccount Pro India</h2>
+      <p style="color:var(--text-muted);font-size:13px;margin:0 0 16px;">Enter your workspace passcode to unlock accounting data.</p>
+      <div class="field"><input type="password" id="auth-login-pin" placeholder="Enter passcode..." style="text-align:center;font-size:16px;" /></div>
+      <div id="auth-login-err" class="error-banner"></div>
+      <button id="btn-auth-login" class="btn btn-primary" style="width:100%;">Unlock Workspace</button>
+    </div>
+  </div>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-badge">🇮🇳 INDIA GST &amp; TAX v4</div>
+          <h1>FinAccount Pro</h1>
+          <p>INR • GST • Parties • Forecast</p>
+        </div>
+        <nav class="nav-list">
+          <button class="nav-btn active" data-page="dashboard"><span>📊</span> Dashboard &amp; Forecast</button>
+          <button class="nav-btn" data-page="pricing"><span>🧮</span> Pricing, Channels &amp; GST</button>
+          <button class="nav-btn" data-page="indiatax"><span>🏛️</span> India Tax, GSTR &amp; 43B(h)</button>
+          <button class="nav-btn" data-page="breakeven"><span>📈</span> Break-Even &amp; Impact</button>
+          <button class="nav-btn" data-page="ledger"><span>📒</span> Invoices, Quotes &amp; Bank</button>
+          <button class="nav-btn" data-page="parties"><span>🤝</span> Customers &amp; Vendors</button>
+          <button class="nav-btn" data-page="products"><span>📦</span> Products, FIFO &amp; Insights</button>
+          <button class="nav-btn" data-page="backup"><span>🔐</span> Recurring, Loans &amp; Backup</button>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <button id="btn-open-settings" class="btn">⚙️ Company, GSTIN &amp; UPI</button>
+        <button id="btn-lock-now" class="btn btn-sm" style="display:none;">🔒 Lock Session</button>
+        <div id="sync-status" class="sync-badge">Synced • Atomic JSON + Daily Backup</div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-mobile-menu" class="hamburger" aria-label="Menu">☰</button>
+          <h2 id="page-title">Executive Dashboard &amp; Forecast</h2>
+        </div>
+        <div class="topbar-actions">
+          <span id="company-badge" class="company-pill">Loading...</span>
+          <button id="btn-open-cmd" class="btn btn-sm" title="Quick Actions (Ctrl+K)">⌘ Quick (Ctrl+K)</button>
+          <button id="btn-theme-toggle" class="btn btn-sm" title="Switch Dark/Light Glass">☀️ Daylight</button>
+          <button id="btn-sample-data" class="btn btn-sm">🇮🇳 Sample</button>
+          <button id="btn-reset-data" class="btn btn-sm">Empty</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- PAGE 0: DASHBOARD, FORECAST & P&L -->
+        <section id="page-dashboard" class="page active">
+          <div id="dash-alerts"></div>
+          <div class="toolbar">
+            <select id="dash-period" style="width:190px;">
+              <option value="all">All Time</option>
+              <option value="fy_india">Indian FY (Apr–Mar)</option>
+              <option value="this_month">This Month</option>
+              <option value="last_month">Last Month</option>
+              <option value="last_90">Last 90 Days</option>
+              <option value="this_year">Calendar Year</option>
+            </select>
+            <button id="btn-dash-new-tx" class="btn btn-primary">+ New GST Invoice</button>
+            <a id="link-export-pnl" href="/api/export/pnl.html?period=all" class="btn">Export P&amp;L (HTML)</a>
+            <a href="/api/export/gstr.json?period=all" id="link-export-gstr" class="btn">GSTR-1/3B JSON</a>
+            <a href="/api/backup" class="btn btn-emerald">⬇ Backup JSON</a>
+          </div>
+
+          <div id="dash-empty-guide"></div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-title">Net Sales Revenue</div>
+              <div id="kpi-dash-rev" class="kpi-value">₹0.00</div>
+              <div id="kpi-dash-rev-sub" class="kpi-sub">-</div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-title">Net Operating Profit</div>
+              <div id="kpi-dash-gross" class="kpi-value">₹0.00</div>
+              <div id="kpi-dash-gross-sub" class="kpi-sub">-</div>
+            </div>
+            <div class="kpi-card purple">
+              <div class="kpi-title">Receivables / Payables</div>
+              <div id="kpi-dash-net" class="kpi-value">₹0.00</div>
+              <div id="kpi-dash-net-sub" class="kpi-sub">-</div>
+            </div>
+            <div class="kpi-card amber">
+              <div class="kpi-title">Net GST Payable &amp; Cash</div>
+              <div id="kpi-dash-cash" class="kpi-value">₹0.00</div>
+              <div id="kpi-dash-cash-sub" class="kpi-sub">-</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Monthly Revenue, Costs &amp; Net Profit <small style="color:var(--text-muted);font-weight:500;">Hover bars for details</small></h3>
+              <div class="chart-wrap">
+                <canvas id="canvas-monthly" height="230"></canvas>
+                <div id="tip-monthly" class="chart-tip"></div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>30 / 60 / 90-Day Cash-Flow &amp; Tax Runway</h3>
+              <div class="table-scroll" style="max-height:130px;margin-bottom:10px;">
+                <table>
+                  <thead><tr><th>Horizon</th><th class="num">Recv. In</th><th class="num">Pay + GST</th><th class="num">Projected Cash</th></tr></thead>
+                  <tbody id="tbody-forecast"></tbody>
+                </table>
+              </div>
+              <div class="alert-box info" style="margin-bottom:0;font-size:12px;">
+                <strong>Due Dates:</strong> GSTR-1 (11th) • GSTR-3B (20th) • Advance Tax (15 Jun/Sep/Dec/Mar)
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Income Statement (Profit &amp; Loss) &amp; GST Position</h3>
+              <div class="table-scroll">
+                <table>
+                  <thead><tr><th>Financial Statement Line Item</th><th class="num">Amount</th><th>Ratio / GST Detail</th></tr></thead>
+                  <tbody id="tbody-pnl"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Operating Expenses by Category</h3>
+              <div class="table-scroll">
+                <table>
+                  <thead><tr><th>Category</th><th class="num">Amount</th></tr></thead>
+                  <tbody id="tbody-expense-break"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 1: PRICING, CHANNELS & GST -->
+        <section id="page-pricing" class="page">
+          <div class="grid-pricing">
+            <div class="card">
+              <h3>Cost, MRP, Discount &amp; Indian GST</h3>
+              <div class="field">
+                <label for="calc-product">Load Product SKU / HSN</label>
+                <select id="calc-product"></select>
+              </div>
+              <div class="field">
+                <label for="calc-solve-mode">Calculation Mode</label>
+                <select id="calc-solve-mode">
+                  <option value="0">From MRP / List Price (Forward)</option>
+                  <option value="1">Target Gross Margin %</option>
+                  <option value="2">Target Net Margin %</option>
+                  <option value="3">Target Markup % on Cost</option>
+                  <option value="4">Target Net Profit / Unit</option>
+                </select>
+              </div>
+
+              <details class="glass-acc" open>
+                <summary>1. Core Cost &amp; MRP / Target <span>▾</span></summary>
+                <div class="field-row">
+                  <div class="field"><label>Unit Cost Price (₹)</label><input type="number" step="0.01" id="calc-unit-cost" value="650" /></div>
+                  <div class="field"><label>Freight / Landing (₹)</label><input type="number" step="0.01" id="calc-freight" value="45" /></div>
+                </div>
+                <div class="field">
+                  <label id="lbl-calc-target" style="color:var(--sky);">MRP / List Price (₹)</label>
+                  <input type="number" step="0.01" id="calc-list-target" value="1499" style="font-weight:700;" />
+                </div>
+              </details>
+
+              <details class="glass-acc" open>
+                <summary>2. Discounts &amp; Indian GST Slab <span>▾</span></summary>
+                <div class="field-row">
+                  <div class="field">
+                    <label>Discount Type</label>
+                    <select id="calc-disc-mode">
+                      <option value="0">Percentage (%)</option>
+                      <option value="1">Flat Amount (₹)</option>
+                    </select>
+                  </div>
+                  <div class="field"><label id="lbl-calc-disc1">Primary Discount (%)</label><input type="number" step="0.01" id="calc-disc1" value="10" /></div>
+                </div>
+                <div class="field">
+                  <label>Indian GST Slab (Quick Select)</label>
+                  <div id="gst-slab-chips" class="slab-chips">
+                    <button type="button" class="chip" data-gst="0">0%</button>
+                    <button type="button" class="chip" data-gst="0.25">0.25%</button>
+                    <button type="button" class="chip" data-gst="3">3%</button>
+                    <button type="button" class="chip" data-gst="5">5%</button>
+                    <button type="button" class="chip" data-gst="12">12%</button>
+                    <button type="button" class="chip active" data-gst="18">18%</button>
+                    <button type="button" class="chip" data-gst="28">28%</button>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>GST Mode</label>
+                    <select id="calc-tax-mode">
+                      <option value="0">GST Exclusive (+GST)</option>
+                      <option value="1">GST Inclusive (MRP)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Supply Type</label>
+                    <select id="calc-supply-type">
+                      <option value="intra">Intra-State (CGST + SGST)</option>
+                      <option value="inter">Inter-State (IGST)</option>
+                    </select>
+                  </div>
+                </div>
+              </details>
+
+              <details class="glass-acc">
+                <summary>3. Advanced: Stacked Disc, Cess, Overhead &amp; Fees <span>▾</span></summary>
+                <div class="field-row">
+                  <div class="field"><label>Customs / Other Land</label><input type="number" step="0.01" id="calc-other-land" value="0" /></div>
+                  <div class="field"><label>Packing / Overhead</label><input type="number" step="0.01" id="calc-overhead" value="25" /></div>
+                </div>
+                <div class="field-row">
+                  <div class="field"><label>Cash / Stacked Disc (%)</label><input type="number" step="0.01" id="calc-disc2" value="0" /></div>
+                  <div class="field"><label>GST Rate (%)</label><input type="number" step="0.01" id="calc-tax-rate" value="18" /></div>
+                </div>
+                <div class="field-row">
+                  <div class="field"><label>GST Cess (%)</label><input type="number" step="0.01" id="calc-cess-rate" value="0" /></div>
+                  <div class="field"><label>UPI / Razorpay Fee (%)</label><input type="number" step="0.01" id="calc-fee-pct" value="2.0" /></div>
+                </div>
+                <div class="field-row">
+                  <div class="field"><label>Fixed Gateway Fee</label><input type="number" step="0.01" id="calc-fee-flat" value="0" /></div>
+                  <div class="field"><label>Batch Quantity</label><input type="number" step="1" min="1" id="calc-qty" value="10" /></div>
+                </div>
+              </details>
+
+              <div id="calc-error" class="error-banner"></div>
+              <div class="toolbar" style="margin-bottom:0;margin-top:8px;">
+                <button id="btn-calc-post-sale" class="btn btn-primary" style="flex:1;">Post Sale to Ledger</button>
+                <button id="btn-calc-save-prod" class="btn" style="flex:1;">Save Product</button>
+                <button id="btn-calc-to-be" class="btn" style="width:100%;">Analyze in Break-Even &amp; Sensitivity</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="kpi-grid">
+                <div class="kpi-card green">
+                  <div class="kpi-title">Net Profit / Unit</div>
+                  <div id="kpi-calc-profit" class="kpi-value">₹0.00</div>
+                  <div id="kpi-calc-profit-sub" class="kpi-sub">-</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-title">Gross Margin &amp; Markup</div>
+                  <div id="kpi-calc-gross" class="kpi-value">0.00%</div>
+                  <div id="kpi-calc-gross-sub" class="kpi-sub">-</div>
+                </div>
+                <div class="kpi-card purple">
+                  <div class="kpi-title">Net Margin &amp; ROI</div>
+                  <div id="kpi-calc-netm" class="kpi-value">0.00%</div>
+                  <div id="kpi-calc-netm-sub" class="kpi-sub">-</div>
+                </div>
+                <div class="kpi-card amber">
+                  <div class="kpi-title">Final GST Invoice</div>
+                  <div id="kpi-calc-final" class="kpi-value">₹0.00</div>
+                  <div id="kpi-calc-final-sub" class="kpi-sub">-</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>Price &amp; Profit Composition Breakdown</h3>
+                <div id="comp-bar" class="comp-bar"></div>
+                <div id="comp-legend" class="legend-row"></div>
+              </div>
+
+              <div class="card">
+                <h3>Complete Pricing, Margin &amp; CGST/SGST/IGST Breakdown</h3>
+                <div class="table-scroll">
+                  <table>
+                    <thead><tr><th>Accounting Metric</th><th class="num">Per Unit</th><th class="num">Batch Total</th><th>Formula / GST Split</th></tr></thead>
+                    <tbody id="tbody-calc-breakdown"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <details class="glass-acc" open>
+                <summary>3-Tier Channel Strategy &amp; Amazon / Flipkart / Meesho / Razorpay Comparison <span>▾</span></summary>
+                <div class="table-scroll" style="margin-bottom:12px;">
+                  <table>
+                    <thead><tr><th>Pricing Tier</th><th class="num">Net Sell</th><th class="num">Invoice</th><th class="num">Gross Margin</th><th class="num">Net Profit</th><th class="num">Net Margin</th></tr></thead>
+                    <tbody id="tbody-tier-compare"></tbody>
+                  </table>
+                </div>
+                <div class="table-scroll">
+                  <table>
+                    <thead><tr><th>Indian Sales Channel</th><th class="num">Fees</th><th class="num">GST ITC</th><th class="num">TCS+194O</th><th class="num">Payout</th><th class="num">Net Profit</th><th class="num">Margin</th></tr></thead>
+                    <tbody id="tbody-channel-compare"></tbody>
+                  </table>
+                </div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 2: INDIA TAX, GSTR-1/3B & MSME 43B(h) -->
+        <section id="page-indiatax" class="page">
+          <div class="kpi-grid">
+            <div class="kpi-card amber">
+              <div class="kpi-title">Estimated Income Tax</div>
+              <div id="kpi-it-tax" class="kpi-value">₹0.00</div>
+              <div id="kpi-it-tax-sub" class="kpi-sub">-</div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-title">Tax Saved via Benefits</div>
+              <div id="kpi-it-saved" class="kpi-value">₹0.00</div>
+              <div id="kpi-it-saved-sub" class="kpi-sub">-</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Output GST + RCM</div>
+              <div id="kpi-gst-out" class="kpi-value">₹0.00</div>
+              <div id="kpi-gst-out-sub" class="kpi-sub">-</div>
+            </div>
+            <div class="kpi-card purple">
+              <div class="kpi-title">Input Tax Credit (ITC)</div>
+              <div id="kpi-gst-itc" class="kpi-value">₹0.00</div>
+              <div id="kpi-gst-itc-sub" class="kpi-sub">-</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="grid-template-columns:1.1fr 1fr;">
+            <div class="card">
+              <h3>🇮🇳 Company / Entity Income Tax &amp; Benefits Planner (FY 2025-26)
+                <button id="btn-sync-ledger-tax" class="btn btn-sm">Sync from Ledger</button>
+              </h3>
+              <div class="field">
+                <label>Entity Type &amp; Tax Regime</label>
+                <select id="it-entity">
+                  <option value="sec115baa">Domestic Pvt/Public Co. — Sec 115BAA (22% + 10% Sur + 4% Cess = 25.17%)</option>
+                  <option value="sec115bab">New Mfg Domestic Co. — Sec 115BAB (15% + 10% Sur + 4% Cess = 17.16%)</option>
+                  <option value="domestic_25">Domestic Co. Turnover &lt;= ₹400 Cr (25% + Surcharge + 4% Cess)</option>
+                  <option value="domestic_30">Domestic Co. Standard (30% + Surcharge + 4% Cess)</option>
+                  <option value="llp_firm">Partnership Firm / LLP (30% Flat + Surcharge &gt; ₹1Cr + 4% Cess)</option>
+                  <option value="prop_new_115bac">Proprietor / Individual — New Regime u/s 115BAC (0 tax &lt;= ₹12L)</option>
+                  <option value="prop_old">Proprietor / Individual — Old Regime (with 80C/80D/24b)</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <div class="field"><label>Annual Turnover (₹)</label><input type="number" step="1000" id="it-turnover" value="4500000" /></div>
+                <div class="field"><label>Net Book Profit (₹)</label><input type="number" step="1000" id="it-profit" value="1250000" /></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label>Digital Receipts (% for 44AD)</label><input type="number" min="0" max="100" id="it-digital-pct" value="95" /></div>
+                <div class="field"><label>Sec 32 Addl. IT Depr. Shield (₹)</label><input type="number" step="1000" id="it-dep-shield" value="85000" /></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label>Sec 80JJAA New Staff Deduction (₹)</label><input type="number" step="1000" id="it-80jjaa" value="90000" /></div>
+                <div class="field">
+                  <label>Presumptive / Startup Options</label>
+                  <select id="it-presumptive">
+                    <option value="none">Normal Books of Accounts</option>
+                    <option value="44ad">Apply Sec 44AD (6% Digital / 8% Cash)</option>
+                    <option value="44ada">Apply Sec 44ADA (50% Professional)</option>
+                  </select>
+                </div>
+              </div>
+              <div id="it-old-regime-fields" class="field-row">
+                <div class="field"><label>Sec 80C (Max ₹1.5L)</label><input type="number" step="1000" id="it-80c" value="150000" /></div>
+                <div class="field"><label>Sec 80D Health (Max ₹1L)</label><input type="number" step="1000" id="it-80d" value="25000" /></div>
+                <div class="field"><label>Sec 80CCD(1B) NPS (Max ₹50k)</label><input type="number" step="1000" id="it-nps" value="50000" /></div>
+                <div class="field"><label>Sec 24(b) Home Loan Int.</label><input type="number" step="1000" id="it-24b" value="0" /></div>
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;">
+                <input type="checkbox" id="it-80iac" /> DPIIT Eligible Startup (Sec 80-IAC 100% Tax Holiday)
+              </label>
+              <div id="it-breakdown" class="mono-box" style="margin-bottom:12px;"></div>
+              <h3>Advance Tax Installments (Sec 208)</h3>
+              <table>
+                <thead><tr><th>Due Date</th><th class="num">Cumulative %</th><th class="num">Cumulative Tax</th></tr></thead>
+                <tbody id="tbody-adv-tax"></tbody>
+              </table>
+            </div>
+
+            <div>
+              <div class="card">
+                <h3>Indian Tax Benefits &amp; Presumptive Comparison</h3>
+                <div id="it-benefits-list"></div>
+              </div>
+              <div class="card">
+                <h3>GSTR-1 Summary (B2B / B2CS / HSN) <a href="/api/export/gstr.json" class="btn btn-sm">Download GSTR JSON</a></h3>
+                <div class="table-scroll" style="max-height:175px;margin-bottom:10px;">
+                  <table>
+                    <thead><tr><th>GST Slab</th><th class="num">Taxable Sales</th><th class="num">Output GST</th><th class="num">Input ITC</th><th class="num">Net</th></tr></thead>
+                    <tbody id="tbody-gst-slabs"></tbody>
+                  </table>
+                </div>
+                <div class="table-scroll" style="max-height:175px;">
+                  <table>
+                    <thead><tr><th>HSN / SAC</th><th class="num">Qty</th><th class="num">Taxable</th><th class="num">GST</th><th class="num">Total</th></tr></thead>
+                    <tbody id="tbody-hsn-summary"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card">
+                <h3>MSME Sec 43B(h) Vendor Payment Aging</h3>
+                <div class="table-scroll" style="max-height:180px;">
+                  <table>
+                    <thead><tr><th>Bill #</th><th>MSME Vendor</th><th class="num">Balance</th><th class="num">Age / Limit</th><th>Status</th></tr></thead>
+                    <tbody id="tbody-msme-aging"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>TDS (Tax Deducted at Source) Quick Calculator</h3>
+            <div class="grid-5" style="grid-template-columns:repeat(4, minmax(150px, 1fr));">
+              <div class="field">
+                <label>TDS Section</label>
+                <select id="tds-section">
+                  <option value="1">194C — Contractor (Individual/HUF: 1%)</option>
+                  <option value="2">194C — Contractor (Company/Others: 2%)</option>
+                  <option value="10">194J — Professional / Tech Fees (10%)</option>
+                  <option value="2">194J — Technical Services / Call Center (2%)</option>
+                  <option value="2">194H — Commission / Brokerage (2%)</option>
+                  <option value="10">194I(b) — Land / Building Rent (10%)</option>
+                  <option value="2">194I(a) — Plant / Machinery Rent (2%)</option>
+                  <option value="0.1">194Q — Purchase of Goods &gt; ₹50L (0.1%)</option>
+                </select>
+              </div>
+              <div class="field"><label>Invoice Taxable Value (₹)</label><input type="number" id="tds-amount" value="100000" /></div>
+              <div class="field"><label>TDS Rate (%)</label><input type="number" step="0.1" id="tds-rate" value="10" /></div>
+              <div class="field"><label>TDS &amp; Net Payable</label><div id="tds-result" class="mono-box" style="padding:7px 10px;">-</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 3: BREAK-EVEN & SENSITIVITY -->
+        <section id="page-breakeven" class="page">
+          <div class="card">
+            <h3>Break-Even &amp; Cost-Volume-Profit Inputs</h3>
+            <div class="grid-5">
+              <div class="field"><label>Monthly Fixed Costs</label><input type="number" step="100" id="be-fixed" value="65000" /></div>
+              <div class="field"><label>Variable Cost / Unit</label><input type="number" step="0.01" id="be-var" value="720" /></div>
+              <div class="field"><label>MRP / List Price</label><input type="number" step="0.01" id="be-list" value="1499" /></div>
+              <div class="field"><label>Discount (%)</label><input type="number" step="0.01" id="be-disc" value="10" /></div>
+              <div class="field"><label>Projected Units / Mo</label><input type="number" step="1" id="be-proj" value="200" /></div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-title">Break-Even Units</div>
+              <div id="kpi-be-units" class="kpi-value">0</div>
+              <div id="kpi-be-units-sub" class="kpi-sub">-</div>
+            </div>
+            <div class="kpi-card amber">
+              <div class="kpi-title">Break-Even Revenue</div>
+              <div id="kpi-be-rev" class="kpi-value">₹0.00</div>
+              <div id="kpi-be-rev-sub" class="kpi-sub">-</div>
+            </div>
+            <div class="kpi-card purple">
+              <div class="kpi-title">Contribution Margin</div>
+              <div id="kpi-be-cm" class="kpi-value">₹0.00</div>
+              <div id="kpi-be-cm-sub" class="kpi-sub">-</div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-title">Projected Profit</div>
+              <div id="kpi-be-profit" class="kpi-value">₹0.00</div>
+              <div id="kpi-be-profit-sub" class="kpi-sub">-</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="grid-template-columns:1.1fr 1fr;">
+            <div class="card">
+              <h3>Break-Even Cost vs. Revenue Curve <small style="color:var(--text-muted);font-weight:500;">Hover for unit values</small></h3>
+              <div class="chart-wrap">
+                <canvas id="canvas-breakeven" height="290"></canvas>
+                <div id="tip-breakeven" class="chart-tip"></div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Discount Impact Matrix (Extra Volume Needed)</h3>
+              <div class="table-scroll">
+                <table>
+                  <thead><tr><th class="num">Disc %</th><th class="num">Net Price</th><th class="num">Contrib/U</th><th class="num">Margin %</th><th class="num">BE Units</th><th class="num">Vol Needed</th></tr></thead>
+                  <tbody id="tbody-be-sensitivity"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 4: LEDGER, QUOTES, CREDIT NOTES & BANK RECONCILIATION -->
+        <section id="page-ledger" class="page">
+          <div class="toolbar">
+            <button id="btn-ledger-add" class="btn btn-primary">+ New Invoice / Quote / Entry</button>
+            <select id="ledger-type-filter" style="width:155px;">
+              <option value="">All Documents</option>
+              <option value="0">Tax Invoice (Sale)</option>
+              <option value="4">Quotation / Estimate</option>
+              <option value="5">Credit Note (Return)</option>
+              <option value="6">Debit Note</option>
+              <option value="1">Purchase (Restock)</option>
+              <option value="2">Expense</option>
+              <option value="3">OtherIncome</option>
+            </select>
+            <select id="ledger-status-filter" style="width:130px;">
+              <option value="">All Status</option>
+              <option value="Paid">Paid</option>
+              <option value="Partial">Partial</option>
+              <option value="Unpaid">Unpaid</option>
+              <option value="Open Quote">Open Quote</option>
+            </select>
+            <input type="text" id="ledger-search" placeholder="Search ref, party, GSTIN, HSN..." style="width:210px;" />
+            <button id="btn-open-reconcile" class="btn">🏦 Bank CSV Reconcile</button>
+            <a href="/api/export/ledger.csv" class="btn">Export CSV</a>
+          </div>
+          <div id="ledger-summary" class="summary-strip"></div>
+          <div class="card">
+            <div class="desktop-table-wrap table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th><th>Type</th><th>Ref #</th><th>Party / GSTIN</th><th>Description</th><th>Status</th>
+                    <th class="num">Taxable</th><th class="num">GST</th><th class="num">Total</th><th class="num">Balance</th><th class="num">Profit</th><th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-ledger"></tbody>
+              </table>
+            </div>
+            <div id="cards-ledger" class="mobile-cards"></div>
+          </div>
+        </section>
+
+        <!-- PAGE 5: PARTIES (CUSTOMERS & VENDORS) -->
+        <section id="page-parties" class="page">
+          <div class="toolbar">
+            <button id="btn-party-add" class="btn btn-primary">+ Add Customer / Vendor</button>
+            <input type="text" id="party-search" placeholder="Search party name, GSTIN, state..." style="width:260px;" />
+          </div>
+          <div id="party-summary" class="summary-strip"></div>
+          <div class="card">
+            <div class="desktop-table-wrap table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Party Name</th><th>Type</th><th>GSTIN / State</th><th>MSME</th>
+                    <th class="num">Total Billed</th><th class="num">Receivable</th><th class="num">Payable</th>
+                    <th class="num">0–30d</th><th class="num">31–60d</th><th class="num">60+d</th><th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-parties"></tbody>
+              </table>
+            </div>
+            <div id="cards-parties" class="mobile-cards"></div>
+          </div>
+        </section>
+
+        <!-- PAGE 6: PRODUCTS, FIFO & INSIGHTS -->
+        <section id="page-products" class="page">
+          <div class="toolbar">
+            <button id="btn-prod-add" class="btn btn-primary">+ Add Product</button>
+            <button id="btn-auto-restock" class="btn btn-emerald">📦 Auto-Restock Low Stock PO</button>
+            <button id="btn-scan-barcode" class="btn">📷 Quick Scan / Lookup</button>
+            <input type="text" id="prod-search" placeholder="Search SKU, HSN, name, category..." style="width:230px;" />
+            <a href="/api/export/products.csv" class="btn">Export CSV</a>
+          </div>
+          <div id="prod-summary" class="summary-strip"></div>
+          <div class="card">
+            <div class="desktop-table-wrap table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>SKU</th><th>HSN/SAC</th><th>Product Name</th><th class="num">FIFO Cost</th>
+                    <th class="num">MRP / List</th><th class="num">GST %</th><th class="num">Margin</th>
+                    <th>Quadrant</th><th class="num">Stock</th><th class="num">Stock Value</th><th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-products"></tbody>
+              </table>
+            </div>
+            <div id="cards-products" class="mobile-cards"></div>
+          </div>
+        </section>
+
+        <!-- PAGE 7: RECURRING, LOANS, SECURITY & BACKUP -->
+        <section id="page-backup" class="page">
+          <div class="card">
+            <h3>🔄 Recurring Monthly Expenses <button id="btn-post-recurring" class="btn btn-emerald btn-sm">⚡ Post Due Expenses for This Month</button></h3>
+            <div class="field-row" style="grid-template-columns:1.2fr 1fr 0.8fr 0.6fr auto;margin-bottom:10px;">
+              <input type="text" id="rec-title" placeholder="Expense title (e.g. Office Rent)" />
+              <input type="text" id="rec-party" placeholder="Vendor / Landlord" />
+              <input type="number" id="rec-amt" placeholder="Amount (₹)" />
+              <select id="rec-tax"><option value="0">0% GST</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option></select>
+              <button id="btn-add-recurring" class="btn btn-primary btn-sm">+ Add</button>
+            </div>
+            <div class="table-scroll" style="max-height:170px;">
+              <table>
+                <thead><tr><th>Title</th><th>Vendor</th><th class="num">Amount</th><th class="num">GST %</th><th>Last Posted</th><th>Action</th></tr></thead>
+                <tbody id="tbody-recurring"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>💾 Backup &amp; Restore (Plain + AES-256 + Daily Auto-Backup)</h3>
+              <div class="toolbar">
+                <a href="/api/backup" class="btn btn-primary">⬇ Plain Backup (.json)</a>
+                <button id="btn-create-snapshot" class="btn btn-emerald">📸 Snapshot</button>
+                <label class="btn" style="cursor:pointer;">
+                  ⬆ Restore JSON
+                  <input type="file" id="input-restore-file" accept=".json" style="display:none;" />
+                </label>
+              </div>
+              <div class="field-row" style="margin-bottom:10px;">
+                <input type="password" id="enc-passphrase" placeholder="Passphrase for AES-256 backup/restore..." />
+                <div style="display:flex;gap:8px;">
+                  <button id="btn-enc-backup" class="btn btn-sm" style="flex:1;">🔐 Encrypted Backup</button>
+                  <label class="btn btn-sm" style="flex:1;cursor:pointer;">🔓 Restore Enc.<input type="file" id="input-restore-enc" accept=".json" style="display:none;" /></label>
+                </div>
+              </div>
+              <div class="table-scroll" style="max-height:180px;">
+                <table>
+                  <thead><tr><th>Snapshot File</th><th class="num">Size</th><th>Created At</th><th>Action</th></tr></thead>
+                  <tbody id="tbody-backups"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>🔒 Workspace Passcode &amp; Audit Log</h3>
+              <div class="field-row" style="margin-bottom:10px;">
+                <input type="password" id="sec-new-pin" placeholder="Set 4+ char Passcode / PIN" />
+                <div style="display:flex;gap:8px;">
+                  <button id="btn-enable-pin" class="btn btn-primary btn-sm" style="flex:1;">Enable / Update Lock</button>
+                  <button id="btn-disable-pin" class="btn btn-danger btn-sm" style="flex:1;">Disable Lock</button>
+                </div>
+              </div>
+              <div id="sec-status-msg" class="summary-strip">Passcode Lock: Disabled</div>
+              <div class="table-scroll" style="max-height:180px;">
+                <table>
+                  <thead><tr><th>Time</th><th>Action</th><th>Ref</th><th>Details</th></tr></thead>
+                  <tbody id="tbody-audit"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <h3>GST Inclusive / Exclusive Splitter</h3>
+              <div class="field"><label>Amount (₹)</label><input type="number" step="0.01" id="tool-tax-amt" value="11800" /></div>
+              <div class="field"><label>GST Rate (%)</label><input type="number" step="0.01" id="tool-tax-rate" value="18" /></div>
+              <div class="field">
+                <label>Mode</label>
+                <select id="tool-tax-mode">
+                  <option value="0">GST Exclusive (Add GST)</option>
+                  <option value="1" selected>GST Inclusive (Extract GST)</option>
+                </select>
+              </div>
+              <div id="tool-tax-result" class="mono-box" style="margin-bottom:14px;"></div>
+              <h3 style="margin-top:8px;">Live Financial Ratios</h3>
+              <table>
+                <thead><tr><th>Ratio</th><th class="num">Value</th></tr></thead>
+                <tbody id="tbody-ratios"></tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <h3>Business Loan &amp; EMI Schedule</h3>
+              <div class="field-row">
+                <div class="field"><label>Principal (₹)</label><input type="number" step="1000" id="loan-principal" value="500000" /></div>
+                <div class="field"><label>Annual Rate (%)</label><input type="number" step="0.1" id="loan-rate" value="10.5" /></div>
+              </div>
+              <div class="field"><label>Tenure (Months)</label><input type="number" step="1" id="loan-months" value="24" /></div>
+              <div id="loan-summary" class="mono-box" style="margin-bottom:10px;"></div>
+              <div class="table-scroll" style="max-height:320px;">
+                <table>
+                  <thead><tr><th>Mo</th><th class="num">EMI</th><th class="num">Principal</th><th class="num">Interest</th><th class="num">Balance</th></tr></thead>
+                  <tbody id="tbody-loan"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Asset Depreciation Schedule</h3>
+              <div class="field-row">
+                <div class="field"><label>Asset Cost (₹)</label><input type="number" step="1000" id="dep-cost" value="250000" /></div>
+                <div class="field"><label>Salvage Value (₹)</label><input type="number" step="500" id="dep-salvage" value="25000" /></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label>Useful Life (Yrs)</label><input type="number" step="1" id="dep-years" value="5" /></div>
+                <div class="field">
+                  <label>Method</label>
+                  <select id="dep-method">
+                    <option value="straight_line">Straight-Line (SLM)</option>
+                    <option value="reducing_balance">Written Down Value (WDV)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-scroll" style="max-height:360px;">
+                <table>
+                  <thead><tr><th>Yr</th><th class="num">Opening</th><th class="num">Depr.</th><th class="num">Accum.</th><th class="num">Closing</th></tr></thead>
+                  <tbody id="tbody-dep"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MOBILE FLOATING ACTION & BOTTOM NAV -->
+  <button id="fab-quick" class="fab-btn" title="Quick Action">+</button>
+  <nav class="mobile-bottom-nav">
+    <button class="mb-btn active" data-page="dashboard"><span>📊</span>Home</button>
+    <button class="mb-btn" data-page="pricing"><span>🧮</span>GST/Margin</button>
+    <button class="mb-btn" data-page="ledger"><span>📒</span>Bills</button>
+    <button class="mb-btn" data-page="parties"><span>🤝</span>Parties</button>
+    <button class="mb-btn" data-page="indiatax"><span>🏛️</span>Tax</button>
+  </nav>
+
+  <!-- MODAL: CTRL+K COMMAND PALETTE -->
+  <div id="modal-cmd" class="modal-backdrop">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h3>⌘ Quick Actions</h3>
+        <button class="btn btn-sm" onclick="closeModal('modal-cmd')">Esc</button>
+      </div>
+      <div class="field"><input type="text" id="cmd-search" placeholder="Type action (e.g. invoice, quote, expense, party, gst)..." /></div>
+      <div id="cmd-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: MULTI-LINE LEDGER TRANSACTION -->
+  <div id="modal-ledger" class="modal-backdrop">
+    <div class="modal" style="max-width:740px;">
+      <div class="modal-header">
+        <h3 id="modal-ledger-title">New GST Invoice / Document</h3>
+        <button class="btn btn-sm" onclick="closeModal('modal-ledger')">✕</button>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Date</label><input type="date" id="tx-date" /></div>
+        <div class="field">
+          <label>Document Type</label>
+          <select id="tx-type">
+            <option value="0">Tax Invoice (Sale)</option>
+            <option value="4">Quotation / Estimate</option>
+            <option value="5">Credit Note (Sales Return)</option>
+            <option value="6">Debit Note (Purchase Return)</option>
+            <option value="1">Purchase (Restock)</option>
+            <option value="2">Expense</option>
+            <option value="3">OtherIncome</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Select Saved Party (Auto-fills GSTIN &amp; IGST/CGST)</label><select id="tx-party-select"></select></div>
+        <div class="field"><label>Party Name</label><input type="text" id="tx-party" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Invoice / Ref #</label><input type="text" id="tx-ref" /></div>
+        <div class="field"><label>Party GSTIN (for B2B GSTR-1)</label><input type="text" id="tx-gstin" placeholder="e.g. 27AAACR5055K1Z8" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>GST Supply Type</label>
+          <select id="tx-supply">
+            <option value="intra">Intra-State (CGST + SGST)</option>
+            <option value="inter">Inter-State (IGST)</option>
+          </select>
+        </div>
+        <div class="field"><label>Category</label><input type="text" id="tx-cat" value="Sales" /></div>
+      </div>
+      <div class="field"><label>Description / Document Notes</label><input type="text" id="tx-desc" /></div>
+
+      <div class="line-items-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:12.5px;">Line Items (Mixed GST Slabs Supported)</strong>
+          <button type="button" id="btn-add-line" class="btn btn-sm">+ Add Line Item</button>
+        </div>
+        <div id="tx-lines-container"></div>
+      </div>
+
+      <div class="field-row">
+        <div class="field"><label>Gateway / Other Fee (₹)</label><input type="number" step="0.01" id="tx-fee" value="0" /></div>
+        <div class="field">
+          <label>Payment Mode</label>
+          <select id="tx-pay-mode">
+            <option value="UPI">UPI</option><option value="NEFT/RTGS">NEFT / RTGS</option><option value="Cash">Cash</option><option value="Card">Card</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Payment Status</label>
+          <select id="tx-pay-status">
+            <option value="Paid">Paid in Full</option><option value="Partial">Partially Paid</option><option value="Unpaid">Unpaid (Credit)</option>
+          </select>
+        </div>
+        <div class="field"><label>Amount Paid Now (₹)</label><input type="number" step="0.01" id="tx-paid-amt" value="0" /></div>
+      </div>
+      <div class="field-row" style="margin-bottom:8px;">
+        <label><input type="checkbox" id="tx-tax-inc" /> Prices are GST-Inclusive</label>
+        <label><input type="checkbox" id="tx-adj-stock" checked /> Adjust FIFO Stock Qty</label>
+      </div>
+      <div class="field-row" style="margin-bottom:8px;">
+        <label><input type="checkbox" id="tx-is-rcm" /> Reverse Charge Mechanism (RCM)</label>
+        <label><input type="checkbox" id="tx-is-msme" /> MSME Vendor (Sec 43B(h) 45-day rule)</label>
+      </div>
+      <div id="tx-preview" class="mono-box"></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modal-ledger')">Cancel</button>
+        <button id="btn-save-tx" class="btn btn-primary">Save Document</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PARTY (CUSTOMER / VENDOR) -->
+  <div id="modal-party" class="modal-backdrop">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header">
+        <h3 id="modal-party-title">Add Customer / Vendor</h3>
+        <button class="btn btn-sm" onclick="closeModal('modal-party')">✕</button>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Legal / Trade Name</label><input type="text" id="pt-name" /></div>
+        <div class="field">
+          <label>Party Type</label>
+          <select id="pt-type"><option value="Customer">Customer</option><option value="Vendor">Vendor</option><option value="Both">Both</option></select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>GSTIN (15-char, auto-detects State)</label><input type="text" id="pt-gstin" placeholder="27AAACR5055K1Z8" /></div>
+        <div class="field"><label>State Code (if no GSTIN)</label><input type="text" id="pt-statecode" placeholder="27" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Phone / WhatsApp</label><input type="text" id="pt-phone" placeholder="+91 98..." /></div>
+        <div class="field"><label>Email</label><input type="text" id="pt-email" /></div>
+      </div>
+      <div class="field-row">
+        <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="pt-msme" /> Udyam Registered MSME</label>
+        <div class="field"><label>MSME Category</label><select id="pt-msme-cat"><option value="">None</option><option value="Micro">Micro</option><option value="Small">Small</option><option value="Medium">Medium</option></select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Udyam Reg No.</label><input type="text" id="pt-udyam" placeholder="UDYAM-MH-..." /></div>
+        <div class="field"><label>Credit Terms (Days)</label><input type="number" id="pt-credit" value="30" /></div>
+      </div>
+      <div class="field"><label>Billing Address</label><input type="text" id="pt-addr" /></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modal-party')">Cancel</button>
+        <button id="btn-save-party" class="btn btn-primary">Save Party</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PARTY STATEMENT -->
+  <div id="modal-party-stmt" class="modal" style="max-width:700px;display:none;"></div>
+  <div id="modal-stmt-wrap" class="modal-backdrop">
+    <div class="modal" style="max-width:720px;">
+      <div class="modal-header">
+        <h3 id="stmt-title">Party Statement</h3>
+        <button class="btn btn-sm" onclick="closeModal('modal-stmt-wrap')">✕</button>
+      </div>
+      <div id="stmt-summary" class="summary-strip"></div>
+      <div class="table-scroll" style="max-height:320px;">
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Ref #</th><th>Status</th><th class="num">Total</th><th class="num">Balance</th></tr></thead>
+          <tbody id="tbody-stmt"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PRODUCT -->
+  <div id="modal-product" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-product-title">Add Product SKU</h3>
+        <button class="btn btn-sm" onclick="closeModal('modal-product')">✕</button>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>SKU Code</label><input type="text" id="prod-sku" /></div>
+        <div class="field"><label>HSN / SAC Code</label><input type="text" id="prod-hsn" placeholder="e.g. 84716060" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Product Name</label><input type="text" id="prod-name" /></div>
+        <div class="field"><label>Category</label><input type="text" id="prod-cat" value="General" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Unit Cost (₹)</label><input type="number" step="0.01" id="prod-ucost" value="0" /></div>
+        <div class="field"><label>Landing / Freight (₹)</label><input type="number" step="0.01" id="prod-lcost" value="0" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>MRP / List Price (₹)</label><input type="number" step="0.01" id="prod-list" value="0" /></div>
+        <div class="field"><label>Default Discount (%)</label><input type="number" step="0.01" id="prod-disc" value="0" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>GST Slab (%)</label>
+          <select id="prod-tax">
+            <option value="0">0%</option><option value="0.25">0.25%</option><option value="3">3%</option>
+            <option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option>
+          </select>
+        </div>
+        <div class="field"><label>Fee (%)</label><input type="number" step="0.01" id="prod-fee" value="2.0" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Stock Qty</label><input type="number" step="1" id="prod-stock" value="0" /></div>
+        <div class="field"><label>Reorder Level</label><input type="number" step="1" id="prod-reorder" value="10" /></div>
+      </div>
+      <div class="field"><label>Notes</label><input type="text" id="prod-notes" /></div>
+      <div id="prod-preview" class="mono-box"></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modal-product')">Cancel</button>
+        <button id="btn-save-prod" class="btn btn-primary">Save Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BANK CSV RECONCILIATION -->
+  <div id="modal-reconcile" class="modal-backdrop">
+    <div class="modal" style="max-width:780px;">
+      <div class="modal-header">
+        <h3>🏦 Bank / UPI Statement CSV Reconciler</h3>
+        <button class="btn btn-sm" onclick="closeModal('modal-reconcile')">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-sec);margin-top:0;">Upload or paste Bank CSV (<code>Date,Description,Credit,Debit</code>) to match or 1-click post entries.</p>
+      <div class="toolbar">
+        <label class="btn btn-sm" style="cursor:pointer;">Upload Bank CSV<input type="file" id="input-bank-csv" accept=".csv,.txt" style="display:none;" /></label>
+        <button id="btn-run-reconcile" class="btn btn-primary btn-sm">Run Auto-Match</button>
+      </div>
+      <textarea id="bank-csv-text" rows="4" style="width:100%;background:var(--input-bg);color:var(--text);border:1px solid var(--glass-border);border-radius:10px;padding:8px;font-family:Consolas,monospace;font-size:12px;" placeholder="Date,Description,Credit,Debit&#10;2026-11-28,UPI/Reliance Digital,49990,0"></textarea>
+      <div class="table-scroll" style="max-height:260px;margin-top:10px;">
+        <table>
+          <thead><tr><th>Date</th><th>Description</th><th>Type</th><th class="num">Amount</th><th>Match</th><th>Action</th></tr></thead>
+          <tbody id="tbody-reconcile"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BARCODE / QUICK SKU SCAN -->
+  <div id="modal-scan" class="modal-backdrop">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h3>📷 Quick Barcode / SKU Margin Lookup</h3>
+        <button class="btn btn-sm" onclick="stopScanAndClose()">✕</button>
+      </div>
+      <div class="field"><label>Scan or Type SKU / HSN</label><input type="text" id="scan-sku-input" placeholder="Type SKU or HSN..." /></div>
+      <video id="scan-video" autoplay playsinline style="width:100%;border-radius:10px;display:none;margin-bottom:10px;background:#000;"></video>
+      <button id="btn-start-cam" class="btn btn-sm" style="width:100%;margin-bottom:10px;">Use Device Camera (BarcodeDetector)</button>
+      <div id="scan-result" class="mono-box">Type or scan a SKU to see Landed Cost, MRP, GST Slab, Margin %, and Stock.</div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS -->
+  <div id="modal-settings" class="modal-backdrop">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header">
+        <h3>Company, GSTIN, UPI &amp; Bank Settings</h3>
+        <button class="btn btn-sm" onclick="closeModal('modal-settings')">✕</button>
+      </div>
+      <div class="field"><label>Company / Legal Name</label><input type="text" id="set-company" /></div>
+      <div class="field-row">
+        <div class="field"><label>GSTIN (15-char)</label><input type="text" id="set-gstin" placeholder="27AABCU9603R1ZM" /></div>
+        <div class="field"><label>Home State &amp; Code</label><input type="text" id="set-state" placeholder="Maharashtra (27)" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Business UPI ID (for QR Invoices)</label><input type="text" id="set-upi" placeholder="merchant@icici" /></div>
+        <div class="field"><label>Currency Symbol</label><input type="text" id="set-currency" value="₹" /></div>
+      </div>
+      <div class="field"><label>Bank Account &amp; IFSC (Printed on Invoices)</label><input type="text" id="set-bank" placeholder="ICICI Bank • A/C ... • IFSC ..." /></div>
+      <div class="field"><label>Invoice Terms &amp; Conditions</label><input type="text" id="set-terms" /></div>
+      <div class="field-row">
+        <div class="field">
+          <label>Default GST Slab (%)</label>
+          <select id="set-taxrate">
+            <option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Entity Tax Regime</label>
+          <select id="set-entity">
+            <option value="sec115baa">Domestic Co. — Sec 115BAA (22%)</option>
+            <option value="sec115bab">New Mfg Co. — Sec 115BAB (15%)</option>
+            <option value="domestic_25">Domestic Co. &lt;= ₹400 Cr (25%)</option>
+            <option value="llp_firm">LLP / Partnership Firm (30%)</option>
+            <option value="prop_new_115bac">Proprietor — New Regime (115BAC)</option>
+            <option value="prop_old">Proprietor — Old Regime</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>GST Registration Scheme</label>
+          <select id="set-gst-scheme">
+            <option value="regular">Regular GST (with ITC)</option>
+            <option value="composition">Composition Scheme</option>
+          </select>
+        </div>
+        <div class="field"><label>Monthly Fixed Overhead (₹)</label><input type="number" step="100" id="set-overhead" value="65000" /></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modal-settings')">Cancel</button>
+        <button id="btn-save-settings" class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Saved</div>
+  <script src="/app.js"></script>
+</body>
+</html>

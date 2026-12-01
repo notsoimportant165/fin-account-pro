@@ -1,0 +1,16 @@
+{
+  "name": "FinAccount Pro India",
+  "short_name": "FinAccount",
+  "description": "Indian GST, Profit Margin, Company Tax & Accounting Suite",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060b16",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# Private user financial ledger & auto-backups (never commit personal data)
+finaccount_data.json
+finaccount_data.json.tmp.*
+backups/
+
+# Large installer & archive build artifacts (attached to GitHub Releases instead)
+dist/
+
+# Test & OS scratch artifacts
+*.pdb
+*.tmp
+TestRunner.exe
+.DS_Store
+Thumbs.db
